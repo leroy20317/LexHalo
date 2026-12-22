@@ -158,6 +158,15 @@ tauri-build = { version = "=2.6.3", features = [] }
 tauri-codegen = "=2.6.3"
 tauri-utils = "=2.9.3"
 
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.build-override]
+debug = false
+
 # The local app is a debug bundle. Keep full-frame image encoding off the
 # unoptimized path without changing its lossless pixels or permission checks.
 [profile.dev.package.image]
