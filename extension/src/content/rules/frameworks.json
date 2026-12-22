@@ -1,0 +1,159 @@
+[
+  {
+    "id": "vscode-web",
+    "detectSelectors": [".monaco-workbench"],
+    "skipPage": true
+  },
+  {
+    "id": "jupyterlab",
+    "detectSelectors": ["#jp-main-dock-panel", "body.jp-ThemedContainer"],
+    "skipPage": true
+  },
+  {
+    "id": "vitepress",
+    "detectSelectors": ["#VPContent", ".VPContent .VPDoc"],
+    "excludeSelectors": [
+      ".VPNav",
+      ".VPSidebar",
+      ".VPDocAside",
+      ".VPLocalNav",
+      ".VPDocFooter",
+      ".prev-next",
+      ".edit-link",
+      "div[class*=\"language-\"]",
+      ".vp-code-group"
+    ]
+  },
+  {
+    "id": "docusaurus",
+    "detectSelectors": ["#__docusaurus"],
+    "excludeSelectors": [
+      ".navbar",
+      ".theme-doc-sidebar-container",
+      ".theme-doc-toc-desktop",
+      ".theme-doc-toc-mobile",
+      ".pagination-nav",
+      ".theme-doc-breadcrumbs",
+      ".theme-code-block",
+      ".DocSearch-Modal",
+      "footer.footer"
+    ]
+  },
+  {
+    "id": "mkdocs-material",
+    "detectSelectors": [
+      ".md-container[data-md-component]",
+      "meta[name=\"generator\"][content^=\"mkdocs-\"]"
+    ],
+    "excludeSelectors": [
+      ".md-header",
+      ".md-tabs",
+      ".md-sidebar",
+      ".md-footer",
+      ".md-source",
+      ".md-search",
+      "a.headerlink",
+      ".highlight",
+      ".highlighttable"
+    ]
+  },
+  {
+    "id": "sphinx-readthedocs",
+    "detectSelectors": [
+      ".wy-nav-side",
+      ".sphinxsidebar",
+      "meta[name=\"generator\"][content*=\"Sphinx\"]"
+    ],
+    "excludeSelectors": [
+      ".wy-nav-side",
+      ".sphinxsidebar",
+      ".rst-versions",
+      ".rst-footer-buttons",
+      "a.headerlink",
+      "div.highlight",
+      "dt.sig"
+    ]
+  },
+  {
+    "id": "nextra",
+    "detectSelectors": [".nextra-nav-container", ".nextra-sidebar-container"],
+    "excludeSelectors": [
+      ".nextra-nav-container",
+      ".nextra-sidebar-container",
+      ".nextra-toc",
+      ".nextra-breadcrumb"
+    ]
+  },
+  {
+    "id": "gitbook",
+    "detectSelectors": [".gitbook-root", "meta[name=\"generator\"][content*=\"GitBook\"]"],
+    "excludeSelectors": [
+      "[data-testid=\"table-of-contents\"]",
+      "[data-testid=\"page.desktopTableOfContents\"]"
+    ]
+  },
+  {
+    "id": "mintlify",
+    "detectSelectors": ["meta[name=\"generator\"][content*=\"Mintlify\"]"],
+    "excludeSelectors": ["#sidebar", "#table-of-contents", "#navbar", ".code-block"]
+  },
+  {
+    "id": "rustdoc",
+    "detectSelectors": ["rustdoc-topbar", "meta[name=\"generator\"][content=\"rustdoc\"]"],
+    "selectors": [".docblock", ".item-table dd"],
+    "excludeSelectors": [
+      ".sidebar",
+      "rustdoc-topbar",
+      "rustdoc-toolbar",
+      ".src-line-numbers",
+      ".example-wrap",
+      "pre.rust"
+    ]
+  },
+  {
+    "id": "discourse",
+    "detectSelectors": ["meta[name=\"generator\"][content^=\"Discourse\"]"],
+    "selectors": [
+      "#topic-title h1",
+      ".topic-body .cooked",
+      ".topic-list-item .title",
+      ".topic-excerpt",
+      ".category-description"
+    ],
+    "excludeSelectors": [
+      ".topic-meta-data",
+      ".post-menu-area",
+      ".topic-map",
+      ".cooked pre",
+      "aside.onebox header",
+      "a.mention"
+    ]
+  },
+  {
+    "id": "mastodon-instance",
+    "detectSelectors": ["div#mastodon"],
+    "selectors": ["div.status__content__text", ".about__section__body"]
+  },
+  {
+    "id": "substack-custom",
+    "detectSelectors": ["link[href^=\"https://substackcdn.com/bundle/\"]"],
+    "excludeSelectors": [
+      ".publication-footer",
+      ".subscribe-footer",
+      ".main-menu",
+      "[data-testid=\"navbar\"]",
+      ".subscription-widget-wrap",
+      ".comment-meta",
+      ".comment-actions"
+    ]
+  },
+  {
+    "id": "medium-custom",
+    "detectSelectors": ["meta[property=\"al:ios:url\"][content^=\"medium://\"]"],
+    "excludeSelectors": [
+      "[aria-label=\"Post Preview Reading Time\"]",
+      ".speechify-ignore",
+      "article pre"
+    ]
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "google-docs",
+    "hosts": ["docs.google.com"],
+    "skipPage": true
+  },
+  {
+    "id": "canvas-whiteboards",
+    "hosts": ["excalidraw.com", "app.diagrams.net", "tldraw.com", "www.tldraw.com"],
+    "skipPage": true
+  },
+  {
+    "id": "figma",
+    "hosts": ["www.figma.com", "figma.com"],
+    "excludePaths": ["/file/*", "/design/*", "/board/*", "/slides/*", "/proto/*"]
+  },
+  {
+    "id": "miro",
+    "hosts": ["miro.com"],
+    "excludePaths": ["/app/*"]
+  },
+  {
+    "id": "codesandbox",
+    "hosts": ["codesandbox.io"],
+    "excludePaths": ["/s/*", "/p/*"]
+  },
+  {
+    "id": "stackblitz",
+    "hosts": ["stackblitz.com"],
+    "excludePaths": ["/edit/*", "/~/github.com/*"]
+  },
+  {
+    "id": "overleaf",
+    "hosts": ["www.overleaf.com", "overleaf.com"],
+    "excludePaths": ["/project/*"]
+  },
+  {
+    "id": "codepen",
+    "hosts": ["codepen.io"],
+    "excludePaths": ["/*/pen/*", "/pen/*"]
+  }
+]

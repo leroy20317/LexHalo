@@ -1,0 +1,109 @@
+[
+  {
+    "id": "medium",
+    "hosts": ["medium.com", "*.medium.com"],
+    "excludeSelectors": [
+      "[aria-label=\"Post Preview Reading Time\"]",
+      ".speechify-ignore",
+      "article pre"
+    ]
+  },
+  {
+    "id": "substack",
+    "hosts": ["*.substack.com"],
+    "excludeSelectors": [
+      ".publication-footer",
+      ".subscribe-footer",
+      ".main-menu",
+      ".navbar-title-link",
+      "[data-testid=\"navbar\"]",
+      ".navbar-title",
+      ".captioned-button-wrap",
+      ".subscription-widget-wrap",
+      ".tweet-header",
+      ".tweet-link-bottom",
+      ".expanded-link",
+      ".meta-subheader",
+      ".comment-meta",
+      ".comment-actions"
+    ]
+  },
+  {
+    "id": "reuters",
+    "hosts": ["www.reuters.com"],
+    "excludeSelectors": [
+      "[promotext]",
+      "[data-testid=\"Leaderboard\"]",
+      "[data-testid=\"HomeTickerV2\"]",
+      "[data-testid=\"SiteFooter\"]",
+      "[class^=\"refinitiv-promo-bar__container\"]",
+      "[data-testid=\"ResponsiveAdSlot\"]"
+    ]
+  },
+  {
+    "id": "bloomberg",
+    "hosts": ["www.bloomberg.com"],
+    "excludePaths": ["/live/*"],
+    "excludeSelectors": [
+      ".ticker-bar",
+      "[aria-label=\"Banner\"]",
+      "[data-component=\"ticker-bar\"]",
+      "footer.bb-global-footer",
+      ".vjs-text-track-display"
+    ]
+  },
+  {
+    "id": "bbc",
+    "hosts": ["*.bbc.*"],
+    "excludePaths": ["/iplayer/*"],
+    "excludeSelectors": [
+      "section.module--languages",
+      ".drop-capped",
+      ".smp-toucan-player",
+      "smp-subtitles",
+      "#subtitle_subtitle2"
+    ]
+  },
+  {
+    "id": "nytimes",
+    "hosts": ["www.nytimes.com"],
+    "excludeSelectors": ["#in-story-masthead", "[data-testid=\"masthead-container\"]"]
+  },
+  {
+    "id": "wsj",
+    "hosts": ["www.wsj.com", "cn.wsj.com"],
+    "excludeSelectors": ["[aria-label=\"Markets summary\"]"]
+  },
+  {
+    "id": "ft",
+    "hosts": ["www.ft.com"],
+    "excludeSelectors": [
+      "[aria-labelledby=\"cookie-banner-aria-label\"]",
+      "[aria-label=\"Primary navigation\"]"
+    ]
+  },
+  {
+    "id": "economist",
+    "hosts": ["www.economist.com"],
+    "excludeSelectors": ["footer.ds-footer"]
+  },
+  {
+    "id": "amazon",
+    "hosts": ["www.amazon.*"],
+    "excludeSelectors": [
+      "#navFooter",
+      ".s-price-instructions-style",
+      "[class*=\"-star \"]",
+      "[data-hook=\"acr-average-stars-rating-text\"]",
+      ".a-color-price",
+      ".a-price",
+      "[data-testid=\"price-section\"]",
+      "[data-component=\"dui-badge\"]",
+      "#glow-ingress-block",
+      "#nav-link-accountList",
+      "#nav-orders",
+      "#nav-cart",
+      "#dv-web-player"
+    ]
+  }
+]

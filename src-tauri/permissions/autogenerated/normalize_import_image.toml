@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-normalize-import-image"
+description = "Enables the normalize_import_image command without any pre-configured scope."
+commands.allow = ["normalize_import_image"]
+
+[[permission]]
+identifier = "deny-normalize-import-image"
+description = "Denies the normalize_import_image command without any pre-configured scope."
+commands.deny = ["normalize_import_image"]

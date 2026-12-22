@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-apply-backup-archive"
+description = "Enables the apply_backup_archive command without any pre-configured scope."
+commands.allow = ["apply_backup_archive"]
+
+[[permission]]
+identifier = "deny-apply-backup-archive"
+description = "Denies the apply_backup_archive command without any pre-configured scope."
+commands.deny = ["apply_backup_archive"]

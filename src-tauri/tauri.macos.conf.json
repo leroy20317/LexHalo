@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "externalBin": [
+      "binaries/ocr-helper",
+      "binaries/reading-helper",
+      "binaries/media-helper"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "manifest_version": 3,
+  "name": "LexHalo 浏览器助手",
+  "version": "1.0.0",
+  "description": "LexHalo 浏览器翻译助手，提供划词翻译、右键原文翻译、全文双语翻译与互通设置。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArjDy9w8ZB4bAx4iLYYqQaVf5wTc+Eh+/bDtBI0VG6RSYzPw0ugSkN6yLLuHHYVUY/PW64BfTpBeTeu6u8ZAa8swZI0kJA3ADpor72cO38QdOEzF4yNoI6wjmq9LramkNbdEicS+1TF/crtdv403StNRsAhL0XpfRP0p3UgHQxWWV2iZ7zP0Ngh8bZPFW5TJibyTl6wFHhnnBJFG2ch1l1lcc9ec+HnESah4CH6GyPzJnZVAJD96eRP+4fidZGA232E6iCrFJHuO/+Ij+OMdN5GMhQJZvGuA0DCyDKje0zhGKaRfkpZXqTGE+JocL7zvswvGIZvlKVzpTRrEpcJoFXQIDAQAB",
+  "icons": {
+    "16": "icons/16x16.png",
+    "24": "icons/24x24.png",
+    "32": "icons/32x32.png",
+    "48": "icons/48x48.png",
+    "128": "icons/128x128.png"
+  },
+  "permissions": ["storage", "activeTab", "scripting", "contextMenus"],
+  "host_permissions": ["http://127.0.0.1:60830/*", "http://*/*", "https://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": ["http://127.0.0.1/*"],
+      "js": ["subtitle-hook.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": ["http://127.0.0.1/*"],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LexHalo 翻译",
+    "default_icon": {
+      "16": "icons/16x16.png",
+      "32": "icons/32x32.png",
+      "48": "icons/48x48.png",
+      "128": "icons/128x128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "translate-page": {
+      "description": "翻译当前网页"
+    },
+    "restore-page": {
+      "description": "恢复原文"
+    },
+    "toggle-display": {
+      "description": "切换双语与仅译文"
+    },
+    "open-side-panel": {
+      "description": "打开文本与文档翻译页"
+    },
+    "translate-hover": {
+      "description": "翻译指针所在段落"
+    },
+    "translate-input": {
+      "description": "翻译当前输入框"
+    },
+    "toggle-mask": {
+      "description": "切换译文模糊遮罩"
+    },
+    "cycle-provider": {
+      "description": "切换下一个翻译服务"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

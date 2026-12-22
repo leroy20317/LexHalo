@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-translate-image-paragraphs"
+description = "Enables the translate_image_paragraphs command without any pre-configured scope."
+commands.allow = ["translate_image_paragraphs"]
+
+[[permission]]
+identifier = "deny-translate-image-paragraphs"
+description = "Denies the translate_image_paragraphs command without any pre-configured scope."
+commands.deny = ["translate_image_paragraphs"]

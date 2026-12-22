@@ -1,0 +1,438 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', 'Hiragino Sans GB',
+    sans-serif;
+  --font-mono:
+    'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-accent: var(--lh-accent);
+  --color-accent-hover: var(--lh-accent-hover);
+  --color-accent-soft: var(--lh-accent-soft);
+  --color-accent-ink: var(--lh-accent-ink);
+  --color-accent-fg: var(--lh-accent-fg);
+  --color-info: var(--lh-info);
+  --color-info-soft: var(--lh-info-soft);
+  --color-info-fg: var(--lh-info-fg);
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  /* 浅色 · 霜瓷青 (Porcelain & Cobalt) */
+  --lh-bg: #f5f6f8;
+  --lh-rail: #eceff3;
+  --lh-surface: #ffffff;
+  --lh-surface-2: #f8f9fb;
+  --lh-group: #e6e9ef;
+  --lh-accent: #1d5bd6;
+  --lh-accent-hover: #174ab3;
+  --lh-accent-soft: #ebf2ff;
+  --lh-accent-ink: #174ab3;
+  --lh-accent-fg: #ffffff;
+  --lh-text-primary: #111827;
+  --lh-text-secondary: #4b5563;
+  --lh-text-muted: #6b7280;
+  --lh-border: rgba(17, 24, 39, 0.09);
+  --lh-border-strong: rgba(17, 24, 39, 0.17);
+
+  --lh-info: #0e6ba8;
+  --lh-info-soft: #e8f4fc;
+  --lh-info-fg: #0c5687;
+  --lh-success: #157347;
+  --lh-success-soft: #e8f5ee;
+  --lh-warning: #a15c07;
+  --lh-warning-soft: #fef4e4;
+  --lh-danger: #c62828;
+  --lh-danger-soft: #fdecec;
+  --lh-surface-muted: var(--lh-group);
+
+  /* HeroUI v3 完整语义映射 */
+  --background: var(--lh-bg);
+  --foreground: var(--lh-text-primary);
+  --surface: var(--lh-surface);
+  --surface-foreground: var(--lh-text-primary);
+  --surface-secondary: var(--lh-surface-2);
+  --surface-secondary-foreground: var(--lh-text-primary);
+  --surface-tertiary: var(--lh-group);
+  --surface-tertiary-foreground: var(--lh-text-primary);
+  --overlay: var(--lh-surface);
+  --overlay-foreground: var(--lh-text-primary);
+  --muted: var(--lh-text-muted);
+  --default: var(--lh-group);
+  --default-foreground: var(--lh-text-primary);
+  --default-hover: #dce1ea;
+  --field-background: var(--lh-surface);
+  --field-foreground: var(--lh-text-primary);
+  --field-placeholder: var(--lh-text-muted);
+  --field-border: var(--lh-border-strong);
+  --field-border-width: 1px;
+  --border: var(--lh-border);
+  --separator: var(--lh-border);
+  --accent: var(--lh-accent);
+  --accent-hover: var(--lh-accent-hover);
+  --accent-foreground: var(--lh-accent-fg);
+  --accent-soft: var(--lh-accent-soft);
+  --accent-soft-foreground: var(--lh-accent-ink);
+  --danger: var(--lh-danger);
+  --danger-foreground: #ffffff;
+  --danger-soft: var(--lh-danger-soft);
+  --danger-soft-foreground: var(--lh-danger);
+  --warning: var(--lh-warning);
+  --warning-soft: var(--lh-warning-soft);
+  --success: var(--lh-success);
+  --success-soft: var(--lh-success-soft);
+  --focus: var(--lh-accent);
+  --link: var(--lh-accent-ink);
+  --radius: 0.5rem;
+  --field-radius: 0.5rem;
+  --ring-offset-width: 0px;
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  /* 深色 · 石墨钴青 (Graphite & Cobalt) */
+  --lh-bg: #0f1319;
+  --lh-rail: #141922;
+  --lh-surface: #171d27;
+  --lh-surface-2: #121720;
+  --lh-group: #1b222e;
+  --lh-accent: #2563eb;
+  --lh-accent-hover: #3b76f6;
+  --lh-accent-soft: rgba(59, 130, 246, 0.18);
+  --lh-accent-ink: #8cb8ff;
+  --lh-accent-fg: #ffffff;
+  --lh-text-primary: #f2f4f8;
+  --lh-text-secondary: #a0aab8;
+  --lh-text-muted: #768294;
+  --lh-border: rgba(226, 232, 240, 0.1);
+  --lh-border-strong: rgba(226, 232, 240, 0.19);
+
+  --lh-info: #60a5fa;
+  --lh-info-soft: rgba(14, 107, 168, 0.3);
+  --lh-info-fg: #93c5fd;
+  --lh-success: #4ade80;
+  --lh-success-soft: rgba(21, 115, 71, 0.28);
+  --lh-warning: #fbbf24;
+  --lh-warning-soft: rgba(161, 92, 7, 0.28);
+  --lh-danger: #f87171;
+  --lh-danger-soft: rgba(198, 40, 40, 0.28);
+  --lh-surface-muted: var(--lh-group);
+
+  /* HeroUI v3 深色语义映射 */
+  --background: var(--lh-bg);
+  --foreground: var(--lh-text-primary);
+  --surface: var(--lh-surface);
+  --surface-foreground: var(--lh-text-primary);
+  --surface-secondary: var(--lh-surface-2);
+  --surface-secondary-foreground: var(--lh-text-primary);
+  --surface-tertiary: var(--lh-group);
+  --surface-tertiary-foreground: var(--lh-text-primary);
+  --overlay: var(--lh-surface);
+  --overlay-foreground: var(--lh-text-primary);
+  --muted: var(--lh-text-muted);
+  --default: var(--lh-group);
+  --default-foreground: var(--lh-text-primary);
+  --default-hover: #242d3d;
+  --field-background: var(--lh-surface);
+  --field-foreground: var(--lh-text-primary);
+  --field-placeholder: var(--lh-text-muted);
+  --field-border: var(--lh-border-strong);
+  --field-border-width: 1px;
+  --border: var(--lh-border);
+  --separator: var(--lh-border);
+  --accent: var(--lh-accent);
+  --accent-hover: var(--lh-accent-hover);
+  --accent-foreground: var(--lh-accent-fg);
+  --accent-soft: var(--lh-accent-soft);
+  --accent-soft-foreground: var(--lh-accent-ink);
+  --danger: var(--lh-danger);
+  --danger-foreground: #1a0707;
+  --danger-soft: var(--lh-danger-soft);
+  --danger-soft-foreground: var(--lh-danger);
+  --warning: var(--lh-warning);
+  --warning-soft: var(--lh-warning-soft);
+  --success: var(--lh-success);
+  --success-soft: var(--lh-success-soft);
+  --focus: #5c96ff;
+  --link: var(--lh-accent-ink);
+  --radius: 0.5rem;
+  --field-radius: 0.5rem;
+  --ring-offset-width: 0px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--lh-bg);
+  color: var(--lh-text-primary);
+}
+
+:root.dark body {
+  background-color: var(--lh-bg);
+  color: var(--lh-text-primary);
+}
+
+@layer base {
+  button,
+  textarea,
+  input,
+  select {
+    font-family: inherit;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='range']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'],
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  textarea {
+    appearance: none;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+/* 扩展端 HeroUI 控件密度与圆角收口，与桌面端一致 */
+@layer components {
+  .button {
+    height: 32px;
+    border-radius: 8px;
+    padding-inline: 12px;
+    font-size: 12.5px;
+  }
+
+  .button--sm {
+    height: 30px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .button--icon-only {
+    width: 32px;
+    padding: 0;
+  }
+
+  .button--icon-only.button--sm {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+  }
+
+  .button svg:not([data-slot='spinner'] svg, [data-slot='link-icon'] svg) {
+    margin: 0;
+    width: auto;
+    height: auto;
+  }
+
+  .input {
+    border-radius: 8px;
+    font-size: 13.5px;
+    box-shadow: none;
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .input:hover:not(:disabled):not(:focus):not([data-focused='true']) {
+    border-color: color-mix(in oklab, var(--lh-text-muted) 65%, transparent);
+  }
+
+  [data-compact-select-trigger]:hover:not(:disabled):not([data-disabled='true']) {
+    border-color: color-mix(in oklab, var(--lh-text-muted) 65%, transparent);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible:not([data-slot='select-trigger']) {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--focus) 45%, transparent);
+}
+
+[data-compact-select-trigger] {
+  padding-block: 0 !important;
+  align-items: center !important;
+  overflow: hidden !important;
+  flex-wrap: nowrap !important;
+}
+
+[data-compact-select-trigger][data-density='compact'],
+[data-compact-select-trigger][data-density='compact'] [data-compact-select-value],
+[data-compact-select-trigger][data-density='compact'] [data-compact-select-value-text] {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  font-size: 12.5px !important;
+  line-height: 28px !important;
+}
+
+[data-compact-select-trigger][data-density='compact'] {
+  padding-inline-start: 10px !important;
+  padding-inline-end: 26px !important;
+}
+
+[data-compact-select-trigger][data-density='compact'] [data-compact-select-value],
+[data-compact-select-trigger][data-density='compact'] [data-compact-select-value-text] {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  line-height: 20px !important;
+}
+
+[data-compact-select-trigger][data-density='form'] {
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding-inline-start: 12px !important;
+  padding-inline-end: 28px !important;
+  font-size: 13.5px !important;
+  line-height: 20px !important;
+}
+
+[data-compact-select-trigger][data-density='form'] [data-compact-select-value],
+[data-compact-select-trigger][data-density='form'] [data-compact-select-value-text] {
+  font-size: 13.5px !important;
+  line-height: 20px !important;
+}
+
+[data-compact-select-value] {
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  line-height: inherit !important;
+}
+
+[data-compact-select-value-text] {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: inherit !important;
+  font-size: inherit;
+}
+
+[data-compact-select-indicator] {
+  position: absolute !important;
+  inset-block: 0 !important;
+  inset-inline-end: 8px !important;
+  margin-block: auto !important;
+  pointer-events: none;
+}
+
+textarea:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[data-slot='input']:is(:focus, :focus-visible, [data-focus-visible='true']),
+[data-slot='textarea']:is(:focus, :focus-visible, [data-focus-visible='true']),
+[data-slot='select-trigger']:is(:focus, :focus-visible, [data-focus-visible='true']),
+[data-slot='switch']:is(:focus-visible, [data-focus-visible='true']),
+[data-slot='checkbox']:is(:focus-visible, [data-focus-visible='true']),
+[data-slot='radio']:is(:focus-visible, [data-focus-visible='true']) {
+  outline: none;
+  --tw-ring-offset-width: 0px;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--focus) 32%, transparent);
+}
+
+/* 扩展设置中心响应式导航壳 */
+.ext-shell-body {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--lh-bg);
+  color: var(--lh-text-primary);
+}
+
+@media (min-width: 900px) {
+  .ext-shell-body {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+
+.ext-rail {
+  width: 212px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid var(--lh-border);
+  background-color: var(--lh-rail);
+  padding: 16px 12px;
+}
+
+@media (max-width: 1179px) {
+  .ext-rail {
+    width: 196px;
+  }
+}
+
+@media (max-width: 779px) {
+  .ext-shell-body {
+    flex-direction: column;
+  }
+  .ext-rail {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--lh-border);
+    padding: 10px 12px;
+    overflow: visible;
+  }
+  .ext-rail-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ext-rail-group-title,
+  .ext-rail-footer {
+    display: none;
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recognize-image-layout"
+description = "Enables the recognize_image_layout command without any pre-configured scope."
+commands.allow = ["recognize_image_layout"]
+
+[[permission]]
+identifier = "deny-recognize-image-layout"
+description = "Denies the recognize_image_layout command without any pre-configured scope."
+commands.deny = ["recognize_image_layout"]

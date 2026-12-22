@@ -1,0 +1,19 @@
+{
+  "config": {
+    "id": "revision-example",
+    "type": "custom-http",
+    "name": "测试 OCR",
+    "enabled": true,
+    "status": "ready",
+    "endpoint": "https://example.test/ocr",
+    "apiKey": "fake-token",
+    "headersJson": "{\"Authorization\":\"fake-header\"}",
+    "bodyFormat": "json",
+    "bodyTemplate": "{\"image\":\"{{image_base64}}\"}",
+    "imageField": "file",
+    "responsePath": "text",
+    "textJoiner": "\n",
+    "timeoutMs": 30000
+  },
+  "sha256": "26b9167c17987f1d8ebff32a2853546be19622b4a98a7b4b8f2902cd824375f6"
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-test-ocr-provider"
+description = "Enables the test_ocr_provider command without any pre-configured scope."
+commands.allow = ["test_ocr_provider"]
+
+[[permission]]
+identifier = "deny-test-ocr-provider"
+description = "Denies the test_ocr_provider command without any pre-configured scope."
+commands.deny = ["test_ocr_provider"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-inspect-backup-archive"
+description = "Enables the inspect_backup_archive command without any pre-configured scope."
+commands.allow = ["inspect_backup_archive"]
+
+[[permission]]
+identifier = "deny-inspect-backup-archive"
+description = "Denies the inspect_backup_archive command without any pre-configured scope."
+commands.deny = ["inspect_backup_archive"]

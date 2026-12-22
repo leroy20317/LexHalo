@@ -1,0 +1,10 @@
+# 锁文件、依赖与生成物
+pnpm-lock.yaml
+Cargo.lock
+src-tauri/
+dist/
+node_modules/
+.local/
+artifacts/
+.pnpm-store/
+.references/

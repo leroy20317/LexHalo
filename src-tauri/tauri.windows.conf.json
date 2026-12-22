@@ -1,0 +1,23 @@
+{
+  "build": {
+    "beforeDevCommand": "node scripts/prepare-windows-ocr.mjs && pnpm dev",
+    "beforeBuildCommand": "node scripts/prepare-windows-ocr.mjs && pnpm build"
+  },
+  "bundle": {
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "resources": {
+      "binaries/windows-ocr/": "windows-ocr/"
+    },
+    "windows": {
+      "nsis": {
+        "template": "windows/installer.nsi",
+        "installMode": "currentUser",
+        "languages": ["SimpChinese"],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

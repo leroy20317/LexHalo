@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "description": "LexHalo Windows 本机 Tesseract OCR 官方源码与模型资产清单",
+  "packages": {
+    "tesseract": {
+      "version": "5.5.3",
+      "url": "https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.3.tar.gz",
+      "sha256": "9218e62793116d42a9f6d14cd9348518b27f382096eea3d0f2d1a24616bb5884",
+      "archive": "tesseract-5.5.3.tar.gz",
+      "sourceDirName": "tesseract-5.5.3",
+      "licenseSource": "LICENSE",
+      "licenseTarget": "LICENSE-tesseract.txt"
+    },
+    "leptonica": {
+      "version": "1.87.0",
+      "url": "https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz",
+      "sha256": "c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a7",
+      "archive": "leptonica-1.87.0.tar.gz",
+      "sourceDirName": "leptonica-1.87.0",
+      "licenseSource": "leptonica-license.txt",
+      "licenseTarget": "LICENSE-leptonica.txt"
+    },
+    "zlib": {
+      "version": "1.3.2",
+      "url": "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz",
+      "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+      "archive": "zlib-1.3.2.tar.gz",
+      "sourceDirName": "zlib-1.3.2",
+      "licenseSource": "LICENSE",
+      "licenseTarget": "LICENSE-zlib.txt"
+    },
+    "libpng": {
+      "version": "1.6.58",
+      "url": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.58/libpng-1.6.58.tar.gz",
+      "sha256": "8c9b05b675ca7301a458df2c2e46f26e1d41ff36b8863f8c33530bc58c2e6225",
+      "archive": "libpng-1.6.58.tar.gz",
+      "sourceDirName": "libpng-1.6.58",
+      "licenseSource": "LICENSE",
+      "licenseTarget": "LICENSE-libpng.txt"
+    }
+  },
+  "models": {
+    "commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "languages": {
+      "eng": {
+        "filename": "eng.traineddata",
+        "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata",
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "verified": true
+      },
+      "chi_sim": {
+        "filename": "chi_sim.traineddata",
+        "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/chi_sim.traineddata",
+        "sha256": "a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730",
+        "verified": true
+      }
+    },
+    "license": {
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseTarget": "LICENSE-tessdata.txt",
+      "verified": true
+    }
+  }
+}

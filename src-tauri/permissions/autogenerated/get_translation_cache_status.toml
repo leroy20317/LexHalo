@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-translation-cache-status"
+description = "Enables the get_translation_cache_status command without any pre-configured scope."
+commands.allow = ["get_translation_cache_status"]
+
+[[permission]]
+identifier = "deny-get-translation-cache-status"
+description = "Denies the get_translation_cache_status command without any pre-configured scope."
+commands.deny = ["get_translation_cache_status"]

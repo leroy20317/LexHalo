@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-inspect-webdav"
+description = "Enables the inspect_webdav command without any pre-configured scope."
+commands.allow = ["inspect_webdav"]
+
+[[permission]]
+identifier = "deny-inspect-webdav"
+description = "Denies the inspect_webdav command without any pre-configured scope."
+commands.deny = ["inspect_webdav"]

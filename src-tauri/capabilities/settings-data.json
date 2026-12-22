@@ -1,0 +1,37 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings-data-capability",
+  "description": "Settings-only backup, file tools and integration controls. Capture overlays have no access to these actions.",
+  "windows": [
+    "settings"
+  ],
+  "permissions": [
+    "allow-discover-models",
+    "allow-export-content",
+    "allow-import-content",
+    "allow-export-backup-archive",
+    "allow-inspect-backup-archive",
+    "allow-apply-backup-archive",
+    "allow-test-webdav",
+    "allow-sync-webdav",
+    "allow-inspect-webdav",
+    "allow-get-translation-cache-status",
+    "allow-set-translation-cache",
+    "allow-clear-translation-cache",
+    "allow-get-external-api-status",
+    "allow-set-external-api",
+    "allow-rotate-external-api-token",
+    "allow-get-mcp-status",
+    "allow-set-mcp-config",
+    "allow-get-browser-connection-status",
+    "allow-set-browser-connection",
+    "allow-export-vocab-anki",
+    "allow-export-vocab-eudic",
+    "allow-save-desktop-text-file",
+    "allow-get-app-update-status",
+    "allow-check-app-update",
+    "allow-cancel-app-update",
+    "allow-open-app-update-release",
+    "allow-download-and-install-app-update"
+  ]
+}

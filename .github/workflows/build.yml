@@ -1,0 +1,204 @@
+name: Build artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_macos:
+        description: Build the macOS arm64 application package
+        type: boolean
+        required: true
+        default: true
+      build_windows:
+        description: Build the Windows x64 NSIS installer
+        type: boolean
+        required: true
+        default: true
+      build_browser:
+        description: Build the browser extension package
+        type: boolean
+        required: true
+        default: true
+      skip_ci:
+        description: Skip CI checks when already verified on this commit
+        type: boolean
+        required: false
+        default: false
+      ref:
+        description: Optional commit SHA or ref to build
+        type: string
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      build_macos:
+        type: boolean
+        required: true
+      build_windows:
+        type: boolean
+        required: true
+      build_browser:
+        type: boolean
+        required: true
+      skip_ci:
+        type: boolean
+        required: false
+        default: false
+      ref:
+        type: string
+        required: false
+        default: ''
+    secrets:
+      MACOS_SIGNING_CERTIFICATE:
+        required: false
+      MACOS_SIGNING_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Required checks
+    if: ${{ !inputs.skip_ci }}
+    uses: ./.github/workflows/ci.yml
+
+  browser:
+    name: Browser extension package
+    needs: ci
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') && inputs.build_browser }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm extension:pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lexhalo-browser-${{ inputs.ref || github.sha }}
+          path: |
+            artifacts/browser/LexHalo-browser.zip
+            artifacts/browser/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    name: macOS arm64 fixed-certificate package
+    needs: ci
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') && inputs.build_macos }}
+    runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@1.100.0
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+          shared-key: macos-release
+      - run: pnpm install --frozen-lockfile
+      - name: Verify macOS arm64 runner
+        run: |
+          set -euo pipefail
+          test "$(rustc -vV | sed -n 's/^host: //p')" = "aarch64-apple-darwin"
+      - name: Build and sign application
+        env:
+          MACOS_SIGNING_CERTIFICATE: ${{ secrets.MACOS_SIGNING_CERTIFICATE }}
+          MACOS_SIGNING_PASSWORD: ${{ secrets.MACOS_SIGNING_PASSWORD }}
+        run: bash scripts/pack-macos-ci.sh
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib --features desktop,custom-protocol --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lexhalo-macos-arm64-${{ inputs.ref || github.sha }}
+          path: artifacts/macos-ci
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows x64 NSIS package
+    needs: ci
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') && inputs.build_windows }}
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+          shared-key: windows-release
+      - name: Install locked dependencies
+        shell: pwsh
+        run: pnpm install --frozen-lockfile
+      - name: Preflight
+        shell: pwsh
+        run: .\scripts\verify-windows.ps1 -Stage Preflight
+      - name: Compute OCR cache key
+        id: ocr-cache-key
+        shell: pwsh
+        run: |
+          $ocrFingerprint = node scripts/build-windows-ocr.mjs --fingerprint
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "key=windows-ocr-v1-windows-2025-x64-${env:ImageVersion}-$ocrFingerprint" >> $env:GITHUB_OUTPUT
+      - name: Cache verified OCR runtime
+        uses: actions/cache@v6
+        with:
+          path: .local/windows-ocr/runtime
+          key: ${{ steps.ocr-cache-key.outputs.key }}
+      - name: Prepare offline OCR
+        shell: pwsh
+        run: .\scripts\verify-windows.ps1 -Stage Ocr
+      - name: Windows script and package tests
+        shell: pwsh
+        run: node --test tests/windows-build.test.mjs
+      - name: Build Windows NSIS installer
+        shell: pwsh
+        run: |
+          $ciConfig = Join-Path $env:RUNNER_TEMP 'tauri-ci.json'
+          '{"build":{"beforeBuildCommand":"pnpm exec vite build"}}' | Set-Content -Path $ciConfig -Encoding utf8NoBOM
+          pnpm tauri build --features desktop --target x86_64-pc-windows-msvc --bundles nsis --ci --config $ciConfig
+      - name: Desktop tests
+        if: ${{ !inputs.build_macos }}
+        shell: pwsh
+        run: .\scripts\verify-windows.ps1 -Stage DesktopTests -Release
+      - name: Checksums
+        shell: pwsh
+        run: .\scripts\verify-windows.ps1 -Stage Checksums
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lexhalo-windows-x64-nsis-${{ inputs.ref || github.sha }}
+          path: |
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

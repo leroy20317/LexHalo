@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-selected-text"
+description = "Enables the read_selected_text command without any pre-configured scope."
+commands.allow = ["read_selected_text"]
+
+[[permission]]
+identifier = "deny-read-selected-text"
+description = "Denies the read_selected_text command without any pre-configured scope."
+commands.deny = ["read_selected_text"]

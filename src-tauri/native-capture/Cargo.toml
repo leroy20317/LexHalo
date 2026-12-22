@@ -1,0 +1,17 @@
+[package]
+name = "lexhalo-native-capture"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+description = "LexHalo monitor capture (xcap) used by the desktop app"
+
+[dependencies]
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+xcap = "=0.9.8"
+
+[dev-dependencies]
+serde_json = "1"

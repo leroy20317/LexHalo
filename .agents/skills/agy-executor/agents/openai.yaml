@@ -1,0 +1,4 @@
+interface:
+  display_name: 'AGY 设计协作'
+  short_description: '调用 agy 使用 design-taste-frontend，按需求交付可预览的设计示例'
+  default_prompt: '使用 $agy-executor，调用 agy 使用 /design-taste-frontend，仅按当前需求完成界面设计与可预览的设计示例，核验后汇总。'

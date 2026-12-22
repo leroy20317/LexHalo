@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-picker-capability",
+  "description": "Image file picker command restricted to main window only.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-pick-import-images"
+  ]
+}

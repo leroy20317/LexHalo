@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-external-api"
+description = "Enables the set_external_api command without any pre-configured scope."
+commands.allow = ["set_external_api"]
+
+[[permission]]
+identifier = "deny-set-external-api"
+description = "Denies the set_external_api command without any pre-configured scope."
+commands.deny = ["set_external_api"]

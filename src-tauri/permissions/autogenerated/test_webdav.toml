@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-test-webdav"
+description = "Enables the test_webdav command without any pre-configured scope."
+commands.allow = ["test_webdav"]
+
+[[permission]]
+identifier = "deny-test-webdav"
+description = "Denies the test_webdav command without any pre-configured scope."
+commands.deny = ["test_webdav"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-vocab-eudic"
+description = "Enables the export_vocab_eudic command without any pre-configured scope."
+commands.allow = ["export_vocab_eudic"]
+
+[[permission]]
+identifier = "deny-export-vocab-eudic"
+description = "Denies the export_vocab_eudic command without any pre-configured scope."
+commands.deny = ["export_vocab_eudic"]

@@ -1,0 +1,231 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, matching package.json and an existing tag
+        type: string
+        required: true
+      publish:
+        description: Upload the verified draft and make the release public
+        type: boolean
+        required: true
+        default: false
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify release input
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      should_release: ${{ steps.meta.outputs.should_release }}
+      should_publish: ${{ steps.meta.outputs.should_publish }}
+      version: ${{ steps.meta.outputs.version }}
+      target_sha: ${{ steps.meta.outputs.target_sha }}
+      skip_ci: ${{ steps.meta.outputs.skip_ci }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - id: meta
+        name: Check branch, version, tag and release state
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TARGET_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+          REQUESTED_PUBLISH: ${{ inputs.publish }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          actual="$(node -p "require('./package.json').version")"
+          if ! [[ "$actual" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'package.json version must use the form X.Y.Z.' >&2
+            exit 1
+          fi
+          tag="v$actual"
+          existing_tag_sha="$(git rev-list -n1 "$tag^{commit}" 2>/dev/null || true)"
+
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            if [ "$HEAD_BRANCH" != "$DEFAULT_BRANCH" ]; then
+              echo "Skipping release on non-default branch: $HEAD_BRANCH"
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if gh release view "$tag" --json isDraft >/tmp/lexhalo-release-state.json 2>/dev/null; then
+              draft="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/lexhalo-release-state.json')).isDraft")"
+              if [ "$draft" != true ]; then
+                echo "Release $tag is already published; skipping."
+                echo "should_release=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "Resuming existing draft release $tag."
+            fi
+            if [ -n "$existing_tag_sha" ] && [ "$existing_tag_sha" != "$TARGET_SHA" ]; then
+              echo "Tag $tag already exists at $existing_tag_sha (not $TARGET_SHA); skipping release."
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if ! node scripts/create-release-notes.mjs "$actual" "$RUNNER_TEMP/lexhalo-release-notes.md"; then
+              echo "CHANGELOG.md has no entry for $actual; skipping automatic release."
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ -z "$existing_tag_sha" ]; then
+              git tag "$tag" "$TARGET_SHA"
+              git push origin "refs/tags/$tag"
+              echo "Created and pushed tag $tag at $TARGET_SHA."
+            fi
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "version=$actual" >> "$GITHUB_OUTPUT"
+            echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+            echo "skip_ci=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$REQUESTED_PUBLISH" = true ] && [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo 'Publishing is allowed only from the repository default branch.' >&2
+            exit 1
+          fi
+          if ! [[ "$REQUESTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Version must use the form X.Y.Z.' >&2
+            exit 1
+          fi
+          test "$REQUESTED_VERSION" = "$actual"
+          node scripts/create-release-notes.mjs "$actual" "$RUNNER_TEMP/lexhalo-release-notes.md"
+          if gh release view "$tag" --json isDraft >/tmp/lexhalo-release-state.json 2>/dev/null; then
+            draft="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/lexhalo-release-state.json')).isDraft")"
+            if [ "$draft" != true ]; then
+              echo "Release $tag already exists and is published." >&2
+              exit 1
+            fi
+            echo "Resuming existing draft release $tag."
+          fi
+          if [ -n "$existing_tag_sha" ]; then
+            test "$existing_tag_sha" = "$TARGET_SHA"
+          elif [ "$REQUESTED_PUBLISH" = true ]; then
+            git tag "$tag" "$TARGET_SHA"
+            git push origin "refs/tags/$tag"
+            echo "Created and pushed tag $tag at $TARGET_SHA."
+          fi
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+          echo "should_publish=$REQUESTED_PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "version=$actual" >> "$GITHUB_OUTPUT"
+          echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+          ci_passed="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${TARGET_SHA}&status=completed&per_page=20" \
+            --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
+          if [ "${ci_passed:-0}" -gt 0 ]; then
+            echo "CI workflow already succeeded for ${TARGET_SHA}; reusing passed checks."
+            echo "skip_ci=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No completed successful CI run found for ${TARGET_SHA}; running full checks before packaging."
+            echo "skip_ci=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Build release packages
+    if: ${{ needs.verify.outputs.should_release == 'true' }}
+    needs: verify
+    uses: ./.github/workflows/build.yml
+    with:
+      build_macos: true
+      build_windows: true
+      build_browser: true
+      skip_ci: ${{ needs.verify.outputs.skip_ci == 'true' }}
+      ref: ${{ needs.verify.outputs.target_sha }}
+    secrets:
+      MACOS_SIGNING_CERTIFICATE: ${{ secrets.MACOS_SIGNING_CERTIFICATE }}
+      MACOS_SIGNING_PASSWORD: ${{ secrets.MACOS_SIGNING_PASSWORD }}
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish complete draft release
+    if: ${{ needs.verify.outputs.should_release == 'true' && needs.verify.outputs.should_publish == 'true' }}
+    needs: [verify, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.verify.outputs.target_sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: lexhalo-browser-${{ needs.verify.outputs.target_sha }}
+          path: release-artifacts/browser
+      - uses: actions/download-artifact@v8
+        with:
+          name: lexhalo-macos-arm64-${{ needs.verify.outputs.target_sha }}
+          path: release-artifacts/macos
+      - uses: actions/download-artifact@v8
+        with:
+          name: lexhalo-windows-x64-nsis-${{ needs.verify.outputs.target_sha }}
+          path: release-artifacts/windows
+      - name: Verify release checksums
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          (cd release-artifacts/browser && shasum -a 256 -c SHA256SUMS)
+          (cd release-artifacts/macos && shasum -a 256 -c SHA256SUMS)
+          (cd release-artifacts/windows && shasum -a 256 -c SHA256SUMS)
+          test -f release-artifacts/browser/LexHalo-browser.zip
+          test -f release-artifacts/macos/LexHalo-macOS-arm64.dmg
+          test -f "release-artifacts/windows/LexHalo_${VERSION}_x64-setup.exe"
+      - name: Create or resume draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          notes="$RUNNER_TEMP/lexhalo-release-notes.md"
+          upload_dir="$RUNNER_TEMP/lexhalo-release-upload"
+          rm -rf "$upload_dir"
+          mkdir -p "$upload_dir"
+          cp release-artifacts/browser/LexHalo-browser.zip "$upload_dir/LexHalo_${VERSION}_browser.zip"
+          cp release-artifacts/macos/LexHalo-macOS-arm64.dmg "$upload_dir/LexHalo_${VERSION}_macOS-arm64.dmg"
+          cp "release-artifacts/windows/LexHalo_${VERSION}_x64-setup.exe" "$upload_dir/LexHalo_${VERSION}_x64-setup.exe"
+          (cd "$upload_dir" && shasum -a 256 \
+            "LexHalo_${VERSION}_macOS-arm64.dmg" \
+            "LexHalo_${VERSION}_x64-setup.exe" \
+            "LexHalo_${VERSION}_browser.zip" > SHA256SUMS)
+          node scripts/create-release-notes.mjs "$VERSION" "$notes"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --draft --verify-tag --title "LexHalo $VERSION" --notes-file "$notes"
+          else
+            gh release edit "$tag" --notes-file "$notes"
+          fi
+          gh release upload "$tag" \
+            "$upload_dir/LexHalo_${VERSION}_macOS-arm64.dmg" \
+            "$upload_dir/LexHalo_${VERSION}_x64-setup.exe" \
+            "$upload_dir/LexHalo_${VERSION}_browser.zip" \
+            "$upload_dir/SHA256SUMS" \
+            --clobber
+          gh release edit "$tag" --draft=false

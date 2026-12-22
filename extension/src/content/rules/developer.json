@@ -1,0 +1,179 @@
+[
+  {
+    "id": "github",
+    "hosts": ["github.com"],
+    "excludePaths": [
+      "/*/*/settings/*",
+      "/settings/*",
+      "/sponsors/*",
+      "/readme/*",
+      "/features/*",
+      "/codespaces/*",
+      "/customer-stories/*",
+      "/signup/*",
+      "/login/*",
+      "/marketplace/*",
+      "/github-copilot*",
+      "/collections*",
+      "/resources/events*",
+      "/pricing*"
+    ],
+    "selectors": [
+      "h1",
+      ".markdown-body",
+      "[aria-label=\"Issues\"] .markdown-title",
+      "[aria-labelledby=\"discussions-list\"] .markdown-title",
+      "h3 .markdown-title",
+      "#repo-content-turbo-frame .markdown-title",
+      "[data-testid=\"issue-pr-title-link\"]",
+      ".discussion-title",
+      ".Layout-sidebar p",
+      "div.repo-description p",
+      "[itemprop=\"description\"]",
+      ".pinned-item-desc",
+      "li.repo-list-item p",
+      "#responsive-meta-container p",
+      "div.user-profile-bio",
+      "[data-testid=\"commit-row-item\"] h4",
+      "article p",
+      ".search-title",
+      ".search-match",
+      "[data-testid=\"listitem-title-link\"]",
+      ".js-notice h2",
+      ".js-notice p"
+    ],
+    "excludeSelectors": [
+      "[data-test-selector=\"commit-tease-commit-message\"]",
+      "[data-test-selector=\"create-branch.developmentForm\"]",
+      "div.file-navigation + div.Box",
+      "table[class*=\"Table-module__Box\"]",
+      "[class*=\"react-directory\"]",
+      ".BorderGrid-cell a[role=\"link\"]",
+      ".BorderGrid-cell .topic-tag-link",
+      "a[data-hovercard-type]",
+      ".blob-code",
+      "div.blob-wrapper-embedded",
+      ".js-suggested-changes-blob",
+      "div.jp-CodeCell",
+      ".timeline-comment-header",
+      ".review-thread-reply",
+      ".author",
+      ".assignee",
+      "a.anchor",
+      "[data-testid^=\"breadcrumbs\"]",
+      "div.vcard-names-container",
+      ".codeRepository",
+      "[data-ga-click*=\"Star\"]",
+      "[aria-label=\"Account\"] .markdown-title",
+      ".js-repos-container .markdown-title",
+      "h1[data-component=\"PH_Title\"] span[class*=\"issueNumberText\"]"
+    ]
+  },
+  {
+    "id": "github-gist",
+    "hosts": ["gist.github.com"],
+    "selectors": [".markdown-body", ".readme"]
+  },
+  {
+    "id": "gitlab",
+    "hosts": ["gitlab.com"],
+    "excludeSelectors": [
+      ".tree-content-holder",
+      ".home-panel-metadata",
+      "div[data-testid=\"project_topic_list\"]",
+      ".commit",
+      ".blob-content"
+    ]
+  },
+  {
+    "id": "npmjs",
+    "hosts": ["www.npmjs.com"],
+    "pathPrefixes": ["/package/"],
+    "selectors": ["#tabpanel-readme > div:first-child", "main p"]
+  },
+  {
+    "id": "stackoverflow",
+    "hosts": [
+      "stackoverflow.com",
+      "*.stackexchange.com",
+      "superuser.com",
+      "askubuntu.com",
+      "serverfault.com"
+    ],
+    "selectors": [
+      "#question-header h1",
+      ".s-prose",
+      ".comment-copy",
+      ".s-post-summary--content-title",
+      ".s-post-summary--content-excerpt"
+    ],
+    "excludeSelectors": [".post-taglist", ".user-info", ".js-post-menu", ".s-sidebarwidget"]
+  },
+  {
+    "id": "huggingface",
+    "hosts": ["huggingface.co"],
+    "excludeSelectors": [
+      "thead",
+      "ul.text-base",
+      "a.group > div.flex-1",
+      "div.absolute.truncate",
+      "ul[class*=\"dark:border-gray-800\"]",
+      "div[class*=\"from-gray-100-to-white\"]"
+    ]
+  },
+  {
+    "id": "apple-developer",
+    "hosts": ["developer.apple.com"],
+    "pathPrefixes": ["/documentation/"],
+    "selectors": [".container", "h3.title", "div.content"],
+    "excludeSelectors": [".vue-recycle-scroller"]
+  },
+  {
+    "id": "mdn",
+    "hosts": ["developer.mozilla.org"],
+    "excludeSelectors": [
+      ".sidebar",
+      ".toc",
+      ".code-example",
+      ".prev-next",
+      ".breadcrumbs-container",
+      ".metadata"
+    ]
+  },
+  {
+    "id": "notion",
+    "hosts": ["notion.site", "*.notion.site", "www.notion.so"],
+    "excludeSelectors": [
+      ".notion-code-block",
+      ".notion-topbar",
+      ".notion-sidebar-container",
+      ".notion-peek-renderer"
+    ]
+  },
+  {
+    "id": "kaggle",
+    "hosts": ["www.kaggle.com"],
+    "excludeSelectors": ["#editor-sidebar-scroll-container", ".jp-CodeCell"]
+  },
+  {
+    "id": "lobsters",
+    "hosts": ["lobste.rs"],
+    "excludePaths": ["/about/*", "/chat/*"],
+    "selectors": [".u-repost-of", ".comment_text", ".story_text"]
+  },
+  {
+    "id": "flutter-docs",
+    "hosts": ["docs.flutter.dev", "docs.flutter.cn"],
+    "excludeSelectors": ["span.expander.material-symbols", "span.material-symbols"]
+  },
+  {
+    "id": "ai-chat",
+    "hosts": ["chatgpt.com", "chat.openai.com", "claude.ai"],
+    "excludeSelectors": [
+      "div#headlessui-portal-root",
+      "ul[aria-multiselectable]",
+      ".code-block__code",
+      "form"
+    ]
+  }
+]

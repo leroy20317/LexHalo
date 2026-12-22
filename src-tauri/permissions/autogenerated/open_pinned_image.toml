@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-pinned-image"
+description = "Enables the open_pinned_image command without any pre-configured scope."
+commands.allow = ["open_pinned_image"]
+
+[[permission]]
+identifier = "deny-open-pinned-image"
+description = "Denies the open_pinned_image command without any pre-configured scope."
+commands.deny = ["open_pinned_image"]

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>LexHalo 需要屏幕录制权限，以便在你主动截图时采集所选显示器的静态画面并识别文字。不会在后台持续录屏。</string>
+  <key>NSAccessibilityUsageDescription</key>
+  <string>LexHalo 可在划词翻译时读取当前选区。本次截图流程不使用辅助功能读取其他应用文本。</string>
+</dict>
+</plist>

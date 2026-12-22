@@ -1,0 +1,270 @@
+.overlay-shell,
+.overlay-shell body,
+.overlay-shell #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+}
+.app.overlay-mode {
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+}
+.app.overlay-mode .overlay-surface {
+  width: 100%;
+  height: 100%;
+}
+.overlay-shell img,
+.overlay-shell .screenshots-background-image,
+.overlay-shell .screenshots-canvas-image {
+  max-width: none !important;
+  max-height: none !important;
+}
+.capture-surface {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+.capture-surface .screenshots {
+  font-family: inherit;
+}
+/* 半透明黑色遮罩保留底层可见画面，选区框内部保持透亮清晰 */
+.capture-surface .screenshots-background-mask,
+.overlay-surface .screenshots-background-mask {
+  background: rgba(10, 15, 22, 0.48);
+}
+.capture-surface .screenshots-canvas-border {
+  border-color: #3b82f6;
+  border-width: 2px;
+}
+.capture-window-snap-box {
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+  border: 2px solid #3b82f6;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 1px rgba(15, 19, 25, 0.65);
+  transition:
+    left 60ms ease,
+    top 60ms ease,
+    width 60ms ease,
+    height 60ms ease;
+}
+.capture-window-snap-box--locked {
+  border-color: #8cb8ff;
+  background: rgba(59, 130, 246, 0.06);
+  box-shadow: 0 0 0 2px rgba(15, 19, 25, 0.78);
+}
+.capture-window-snap-title {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  max-width: min(280px, calc(100% - 12px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(20, 25, 34, 0.92);
+  color: #f2f4f8;
+  font-size: 11px;
+  line-height: 16px;
+}
+.capture-surface [class*='screenshots-canvas-point-'] {
+  background: #ffffff;
+  border: 1.5px solid #2563eb;
+  border-radius: 2px;
+  width: 9px;
+  height: 9px;
+}
+.capture-surface .screenshots-canvas-mask {
+  /* 仅裁剪图片像素体，保留选区尺寸标签在外缘可见 */
+  overflow: visible;
+}
+.capture-surface .screenshots-canvas-size {
+  font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #141922;
+  color: #f2f4f8;
+  border: 1px solid rgba(226, 232, 240, 0.18);
+}
+.capture-surface .screenshots-operations {
+  transform: translate(var(--capture-tools-x, 0px), var(--capture-tools-y, 0px)) !important;
+}
+.capture-surface .screenshots-operations-buttons {
+  padding: 5px;
+  gap: 4px;
+  border-radius: 10px;
+  background: #141922;
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+}
+.capture-surface .screenshots-operations-buttons > :not(:nth-last-child(-n + 2)),
+.overlay-surface .screenshots-operations-buttons > :not(:nth-last-child(-n + 2)) {
+  display: none;
+}
+.capture-surface .screenshots-button {
+  border-radius: 7px;
+  width: 30px;
+  height: 28px;
+  line-height: 28px;
+  font-size: 16px;
+  color: #f2f4f8;
+  background: transparent;
+}
+.capture-surface .screenshots-button:hover {
+  outline: none;
+  background: rgba(226, 232, 240, 0.14);
+  color: #ffffff;
+}
+.capture-surface .screenshots-button:last-child {
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+.capture-surface .screenshots-button:last-child:hover {
+  background: #3b76f6;
+  color: #ffffff;
+}
+.has-capture-action-bar .screenshots-operations {
+  opacity: 0;
+  pointer-events: none;
+}
+.has-capture-action-bar .screenshots-canvas-size {
+  display: none;
+}
+.capture-size-badge {
+  position: absolute;
+  z-index: 28;
+  pointer-events: none;
+  font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #141922;
+  color: #f2f4f8;
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  white-space: nowrap;
+}
+.capture-action-bar {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: #141922;
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+.capture-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #f2f4f8;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.capture-action-icon {
+  flex: none;
+}
+.capture-action-btn:hover {
+  background: rgba(226, 232, 240, 0.14);
+}
+.capture-action-btn--primary {
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+.capture-action-btn--primary:hover {
+  background: #3b76f6;
+}
+.capture-action-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: rgba(226, 232, 240, 0.18);
+}
+.capture-hint {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  color: #f2f4f8;
+  background: rgba(20, 25, 34, 0.94);
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border-radius: 10px;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 4;
+  white-space: nowrap;
+}
+.capture-hint kbd {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(226, 232, 240, 0.14);
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  color: #f2f4f8;
+}
+.hint-dot {
+  width: 6px;
+  height: 6px;
+  background: #3b82f6;
+  border-radius: 50%;
+}
+.hint-sep {
+  height: 12px;
+  width: 1px;
+  background: rgba(226, 232, 240, 0.2);
+}
+.overlay-empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #f2f4f8;
+  background: rgba(10, 15, 22, 0.72);
+  text-align: center;
+  gap: 8px;
+  padding: 24px;
+}
+.overlay-empty h1 {
+  margin: 0;
+  font-size: 18px;
+}
+.overlay-empty p {
+  margin: 0;
+  color: #a0aab8;
+}
+.overlay-empty button {
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  background: #141922;
+  color: #f2f4f8;
+}

@@ -1,0 +1,143 @@
+[
+  {
+    "id": "reddit",
+    "hosts": ["www.reddit.com", "old.reddit.com"],
+    "excludePaths": ["/r/*/wiki/*", "/settings/*", "/message/sent/*"],
+    "selectors": [
+      "h1",
+      ".PostHeader__post-title-line",
+      "[data-testid=\"post-title-text\"]",
+      "[data-testid=\"comment\"]",
+      "[slot=\"comment\"]",
+      "[slot=\"text-body\"]",
+      ".PostContent",
+      ".post-content",
+      ".Comment__body",
+      "faceplate-batch .md",
+      "[role=\"main\"] .md-container",
+      "p.title > a",
+      "[data-testid=\"search-subreddit-desc-text\"]"
+    ],
+    "excludeSelectors": [".text-neutral-content-weak"]
+  },
+  {
+    "id": "x",
+    "hosts": ["x.com", "*.x.com", "twitter.com", "*.twitter.com"],
+    "excludePaths": [
+      "/settings*",
+      "/i/premium_sign_up*",
+      "/jobs/*",
+      "/i/account_analytics*",
+      "/i/chat*",
+      "/account/access*"
+    ],
+    "selectors": [
+      "[data-testid=\"tweetText\"]",
+      ".tweet-text",
+      ".js-quoted-tweet-text",
+      "[data-testid=\"UserDescription\"]",
+      "[data-testid=\"twitterArticleReadView\"]"
+    ],
+    "excludeSelectors": [
+      "[data-testid=\"User-Name\"]",
+      "[data-testid=\"socialContext\"]",
+      "[data-testid=\"tweet-text-show-more-link\"]",
+      "[data-testid=\"sidebarColumn\"]"
+    ]
+  },
+  {
+    "id": "hacker-news",
+    "hosts": ["news.ycombinator.com"],
+    "excludePaths": ["/submit", "/newsfaq.html", "/newsguidelines.html", "/security.html"],
+    "selectors": [".titleline > a", ".comment > .commtext", ".toptext"],
+    "excludeSelectors": [".reply", ".comhead", ".subtext"]
+  },
+  {
+    "id": "youtube",
+    "hosts": ["www.youtube.com", "m.youtube.com"],
+    "selectors": [
+      "h1 yt-formatted-string",
+      "yt-formatted-string#video-title",
+      "yt-formatted-string#content-text",
+      "#description-inline-expander yt-attributed-string",
+      "yt-formatted-string.ytd-transcript-segment-renderer"
+    ],
+    "excludeSelectors": [
+      ".ytp-caption-window-container",
+      "ytd-button-renderer",
+      "ytd-live-chat-frame",
+      "yt-button-shape",
+      "ytd-comments-header-renderer",
+      "yt-content-metadata-view-model"
+    ]
+  },
+  {
+    "id": "discord",
+    "hosts": ["discord.com"],
+    "pathPrefixes": ["/channels/"],
+    "selectors": [
+      "li[id^=\"chat-messages\"] div[id^=\"message-content\"]",
+      "div[class^=\"headerText\"]",
+      "section[aria-label=\"Search Results\"] div[id^=\"message-content\"]",
+      "div[class^=\"messagesPopout\"]",
+      "[class^=\"embedTitle\"]",
+      "[class^=\"embedDescription\"]",
+      "[class^=\"promptContent\"]"
+    ],
+    "excludeSelectors": ["[class*=\"username\"]", "[class*=\"repliedMessage\"]"]
+  },
+  {
+    "id": "telegram",
+    "hosts": ["web.telegram.org"],
+    "selectors": [
+      ".text-content",
+      ".message",
+      ".reply-markup-button-text",
+      ".bot-commands-list-element-description"
+    ],
+    "excludeSelectors": [".time", ".peer-title", ".document-wrapper", "custom-emoji-element"]
+  },
+  {
+    "id": "slack",
+    "hosts": ["*.slack.com"],
+    "selectors": [
+      ".p-rich_text_block",
+      ".p-message_pane__foreword",
+      ".c-alert__message",
+      "[data-qa=\"message_attachment_text\"]"
+    ]
+  },
+  {
+    "id": "linkedin-feed",
+    "hosts": ["www.linkedin.com", "linkedin.com"],
+    "pathPrefixes": ["/feed"],
+    "selectors": ["h1", ".feed-shared-update-v2__description-wrapper"],
+    "excludeSelectors": [".vjs-text-track-display"]
+  },
+  {
+    "id": "linkedin",
+    "hosts": ["www.linkedin.com", "linkedin.com"],
+    "excludeSelectors": [".vjs-text-track-display"]
+  },
+  {
+    "id": "mastodon",
+    "hosts": [
+      "mastodon.social",
+      "mastodon.online",
+      "indieweb.social",
+      "mastodon.world",
+      "infosec.exchange"
+    ],
+    "selectors": ["div.status__content__text", ".about__section__body"]
+  },
+  {
+    "id": "quora",
+    "hosts": ["quora.com", "*.quora.com"],
+    "excludeSelectors": [
+      ".dom_annotate_multifeed_bundle_AskQuestionPromptBundle",
+      ".dom_annotate_feed_switcher",
+      ".qt_read_more",
+      "button.q-click-wrapper"
+    ]
+  }
+]

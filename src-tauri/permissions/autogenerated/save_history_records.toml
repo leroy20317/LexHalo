@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-history-records"
+description = "Enables the save_history_records command without any pre-configured scope."
+commands.allow = ["save_history_records"]
+
+[[permission]]
+identifier = "deny-save-history-records"
+description = "Denies the save_history_records command without any pre-configured scope."
+commands.deny = ["save_history_records"]

@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "pin-capability",
+  "description": "Minimal capability set for lightweight always-on-top pinned image windows.",
+  "windows": [
+    "pin-*"
+  ],
+  "permissions": [
+    "core:default",
+    "allow-get-pinned-image",
+    "allow-close-pinned-image",
+    "allow-copy-png-image",
+    "allow-write-clipboard-text",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-size",
+    "core:window:allow-close",
+    "core:window:allow-set-always-on-top"
+  ]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-desktop-text-file"
+description = "Enables the save_desktop_text_file command without any pre-configured scope."
+commands.allow = ["save_desktop_text_file"]
+
+[[permission]]
+identifier = "deny-save-desktop-text-file"
+description = "Denies the save_desktop_text_file command without any pre-configured scope."
+commands.deny = ["save_desktop_text_file"]
