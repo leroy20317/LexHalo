@@ -161,6 +161,9 @@ describe('content selection icon, card isolation, and full-page DOM translation'
       '[data-lexhalo-trigger]',
     ) as HTMLButtonElement | null;
     expect(trigger).not.toBeNull();
+    expect(trigger?.style.width).toBe('24px');
+    expect(trigger?.style.height).toBe('24px');
+    expect(host?.shadowRoot?.querySelector('style')?.textContent ?? '').not.toMatch(/\drem\b/);
 
     trigger?.click();
     await vi.waitFor(() => {

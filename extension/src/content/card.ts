@@ -129,9 +129,9 @@ const ROOT =
   'box-border font-sans text-[13px] leading-normal text-[#0f172a] antialiased [&_*]:box-border dark:text-slate-100';
 const BRAND_MARK = brandSvg.replace('<svg ', '<svg aria-hidden="true" ');
 const TRIGGER =
-  'fixed z-[2147483645] inline-flex size-6 cursor-pointer items-center justify-center rounded-[5px] border-0 bg-transparent p-0 shadow-[0_2px_8px_rgba(17,24,39,0.18)] hover:brightness-95 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#1d5bd6]';
+  'fixed z-[2147483645] inline-flex size-[24px] cursor-pointer items-center justify-center rounded-[5px] border-0 bg-transparent p-0 shadow-[0_2px_8px_rgba(17,24,39,0.18)] hover:brightness-95 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#1d5bd6]';
 const DOT =
-  'fixed z-[2147483645] size-2 cursor-pointer rounded-full border-0 bg-[#1d5bd6] p-0 dark:bg-[#2563eb]';
+  'fixed z-[2147483645] size-[8px] cursor-pointer rounded-full border-0 bg-[#1d5bd6] p-0 dark:bg-[#2563eb]';
 const FLOAT =
   'fixed z-[2147483646] box-border inline-flex h-[28px] items-center gap-[6px] border-0 bg-white dark:bg-[#141922]';
 const FLOAT_BALL =
@@ -164,7 +164,7 @@ const HEADER =
   'flex h-10 shrink-0 items-center gap-1 border-b border-[#111827]/9 bg-[#f8f9fb] px-2 dark:border-[#e2e8f0]/10 dark:bg-[#121720]';
 const PICKER = 'min-w-0 shrink';
 const PICKER_TRIGGER =
-  'flex h-7 max-w-[9rem] cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-1 text-xs font-bold text-[#111827] outline-none hover:bg-[#e6e9ef] dark:text-[#f2f4f8] dark:hover:bg-[#1b222e]';
+  'flex h-7 max-w-[144px] cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-1 text-xs font-bold text-[#111827] outline-none hover:bg-[#e6e9ef] dark:text-[#f2f4f8] dark:hover:bg-[#1b222e]';
 const PICKER_VALUE = 'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap';
 const PICKER_CARET = 'shrink-0 text-[10px] text-[#6b7280] dark:text-[#768294]';
 const PICKER_MENU =
@@ -855,7 +855,7 @@ export class SelectionOverlay {
       btn.className = dot ? DOT : TRIGGER;
       btn.setAttribute('aria-label', '使用 LexHalo 翻译所选原文');
       btn.setAttribute('data-lexhalo-trigger', 'true');
-      btn.innerHTML = dot ? '' : brandMark('size-6');
+      btn.innerHTML = dot ? '' : brandMark('size-full');
       btn.addEventListener('mousedown', (e) => {
         // 保留网页当前选区，不清空原文高亮。
         e.preventDefault();
@@ -895,6 +895,8 @@ export class SelectionOverlay {
           icon,
           snapshot.atStart === true,
         );
+    this.triggerEl.style.width = `${icon}px`;
+    this.triggerEl.style.height = `${icon}px`;
     this.triggerEl.style.left = `${placed.left}px`;
     this.triggerEl.style.top = `${placed.top}px`;
   }
