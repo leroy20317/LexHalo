@@ -171,7 +171,10 @@ pub fn inspect_archive(path: &Path) -> Result<InspectReport, String> {
         if entry.is_symlink() {
             return Err("拒绝符号链接".into());
         }
-        let name = entry.name().to_owned();
+        let name = entry
+            .name()
+            .map_err(|error| format!("无法读取备份条目名：{error}"))?
+            .into_owned();
         if let Some(reason) = reject_entry_name(&name) {
             return Err(reason.into());
         }
