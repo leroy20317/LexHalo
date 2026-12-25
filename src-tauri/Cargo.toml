@@ -1,7 +1,7 @@
 [package]
 name = "lexhalo"
 # 产品版本唯一来源是仓库根目录的 package.json；此 crate 版本仅供 Cargo 解析。
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "GPL-3.0-only"
 build = "build.rs"

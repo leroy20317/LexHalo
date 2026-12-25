@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LexHalo 浏览器助手",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "LexHalo 浏览器翻译助手，提供划词翻译、右键原文翻译、全文双语翻译与互通设置。",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArjDy9w8ZB4bAx4iLYYqQaVf5wTc+Eh+/bDtBI0VG6RSYzPw0ugSkN6yLLuHHYVUY/PW64BfTpBeTeu6u8ZAa8swZI0kJA3ADpor72cO38QdOEzF4yNoI6wjmq9LramkNbdEicS+1TF/crtdv403StNRsAhL0XpfRP0p3UgHQxWWV2iZ7zP0Ngh8bZPFW5TJibyTl6wFHhnnBJFG2ch1l1lcc9ec+HnESah4CH6GyPzJnZVAJD96eRP+4fidZGA232E6iCrFJHuO/+Ij+OMdN5GMhQJZvGuA0DCyDKje0zhGKaRfkpZXqTGE+JocL7zvswvGIZvlKVzpTRrEpcJoFXQIDAQAB",
   "icons": {
