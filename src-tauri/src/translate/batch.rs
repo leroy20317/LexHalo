@@ -20,10 +20,15 @@ pub(crate) enum BatchStrategy {
 
 pub(crate) fn strategy_for(kind: &str) -> BatchStrategy {
     match kind {
-        "openai" | "openai-responses" | "claude" | "gemini" | "azure-openai" | "ollama"
-        | "bilibili" => BatchStrategy::GenericPromptLlm {
-            max_items: 8,
-            max_chars: 2_400,
+        "openai" | "openai-responses" | "claude" | "gemini" | "azure-openai" | "ollama" => {
+            BatchStrategy::GenericPromptLlm {
+                max_items: 8,
+                max_chars: 2_400,
+            }
+        }
+        "bilibili" => BatchStrategy::GenericPromptLlm {
+            max_items: 4,
+            max_chars: 1_200,
         },
         "microsoft-free" | "google-free" | "deepl" | "azure-translator" | "google-translate" => {
             BatchStrategy::NativeArrayMt {

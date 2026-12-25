@@ -229,6 +229,15 @@ impl Drop for ResidentOcrWorker {
 static RESIDENT_OCR: Mutex<Option<ResidentOcrWorker>> = Mutex::new(None);
 
 #[cfg(target_os = "macos")]
+const WARMUP_PNG_B64: &str = "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAAAPUlEQVR42u3WsQkAAAgDsP7/tD4gOIspdOuUqannCQAAAAAAAABgHybnCgAAAAAAAABwhAAAAAAAAAAAYxpiIbVWAfki1gAAAABJRU5ErkJggg==";
+
+#[cfg(target_os = "macos")]
+fn prewarm_cancel_flag() -> &'static Arc<AtomicBool> {
+    static CANCEL: std::sync::OnceLock<Arc<AtomicBool>> = std::sync::OnceLock::new();
+    CANCEL.get_or_init(|| Arc::new(AtomicBool::new(false)))
+}
+
+#[cfg(target_os = "macos")]
 fn run_resident_ocr_request(
     payload: &serde_json::Value,
     timeout: Duration,
@@ -240,9 +249,16 @@ fn run_resident_ocr_request(
     }
     let helper = helper_path()?;
     let encoded = serde_json::to_string(payload).map_err(|e| e.to_string())?;
-    let mut slot = RESIDENT_OCR
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut slot = loop {
+        if cancel.load(Ordering::SeqCst) {
+            return Err("ocr-cancelled".into());
+        }
+        match RESIDENT_OCR.try_lock() {
+            Ok(guard) => break guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => break poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => thread::sleep(Duration::from_millis(20)),
+        }
+    };
 
     for attempt in 0..2 {
         if cancel.load(Ordering::SeqCst) {
@@ -365,9 +381,47 @@ fn parse_macos_ocr_json(raw: &str, helper: String, duration_ms: u64) -> Result<O
     })
 }
 
+pub fn prewarm_ocr() {
+    #[cfg(target_os = "macos")]
+    {
+        static PREWARM_INFLIGHT: AtomicBool = AtomicBool::new(false);
+        if prewarm_cancel_flag().load(Ordering::SeqCst) {
+            return;
+        }
+        if let Ok(mut slot) = RESIDENT_OCR.try_lock() {
+            if slot.as_mut().is_some_and(|worker| worker.is_alive()) {
+                return;
+            }
+        } else {
+            return;
+        }
+        if PREWARM_INFLIGHT
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+            .is_err()
+        {
+            return;
+        }
+        thread::spawn(move || {
+            let cancel = Arc::clone(prewarm_cancel_flag());
+            let _ = run_resident_ocr_request(
+                &serde_json::json!({
+                    "op": "recognize",
+                    "image_base64": WARMUP_PNG_B64,
+                    "langs": ["zh-Hans", "en-US"],
+                }),
+                Duration::from_secs(30),
+                &cancel,
+                true,
+            );
+            PREWARM_INFLIGHT.store(false, Ordering::SeqCst);
+        });
+    }
+}
+
 pub fn cleanup_ocr() {
     #[cfg(target_os = "macos")]
     {
+        prewarm_cancel_flag().store(true, Ordering::SeqCst);
         let mut slot = RESIDENT_OCR
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());

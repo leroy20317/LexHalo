@@ -1129,6 +1129,10 @@ pub mod desktop {
                 if let Err(error) = super::status_bar::install(app) {
                     eprintln!("LexHalo: failed to install status item: {error}");
                 }
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_millis(1_500)).await;
+                    capture::ocr::prewarm_ocr();
+                });
                 let update_handle = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(std::time::Duration::from_secs(8)).await;

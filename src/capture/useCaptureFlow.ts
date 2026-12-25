@@ -101,7 +101,7 @@ export interface CaptureIdentity {
 export type CaptureHandlers = {
   onStarting?: () => void;
   onSelectionStarting?: () => () => boolean;
-  onScanning?: () => void;
+  onScanning?: (info?: { silent?: boolean }) => void;
   onComplete: (result: CaptureComplete) => void;
   onCancel: () => void;
   onError: (message: string) => void;
@@ -132,6 +132,7 @@ export function createCaptureRuntime(deps: { invoke: CaptureInvoke; listen: Capt
   let captureTicket = 0;
   let pendingRequestId = 0;
   let pendingRunId = 0;
+  let pendingIntent: CaptureIntent = 'translate';
   let abortCapture = false;
   let pendingCrop: OverlayCropPayload | null = null;
   let inflight = false;
@@ -192,6 +193,7 @@ export function createCaptureRuntime(deps: { invoke: CaptureInvoke; listen: Capt
     const thisCallTicket = captureTicket;
     pendingCrop = null;
     pendingRunId = 0;
+    pendingIntent = intent;
     pendingRequestId = ++requestSeq;
     const thisCallRequestId = pendingRequestId;
     expectCaptureRequest(binding, thisCallRequestId);
@@ -505,6 +507,15 @@ export function createCaptureRuntime(deps: { invoke: CaptureInvoke; listen: Capt
   ): Promise<void> {
     pendingCrop = payload;
     pendingRunId = 1;
+    const snap = snapshotForRequest(pendingRequestId);
+    const silent =
+      payload.action === 'silent-copy' ||
+      (payload.action !== 'translate' &&
+        payload.action !== 'ocr' &&
+        payload.action !== 'formula' &&
+        payload.action !== 'qr' &&
+        pendingIntent === 'ocr' &&
+        Boolean(snap?.ocrPreferences?.silentOcr));
     await consumeOverlayResult(
       {
         payload,
@@ -517,7 +528,7 @@ export function createCaptureRuntime(deps: { invoke: CaptureInvoke; listen: Capt
       {
         setError: (message: string) => handlers.onError(message),
         setPhase: (next: string) => {
-          if (next === 'ready') handlers.onScanning?.();
+          if (next === 'ready') handlers.onScanning?.({ silent });
         },
         clearCrop: () => {
           pendingCrop = null;

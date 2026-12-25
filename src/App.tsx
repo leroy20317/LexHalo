@@ -325,6 +325,7 @@ function DesktopApp() {
   const captureReturnRef = useRef<{ operation: number; screen: ScreenId; edit: number } | null>(
     null,
   );
+  const captureFloatShownRef = useRef(false);
   const floatSourceLangRef = useRef(floatSourceLang);
   useLayoutEffect(() => {
     floatSourceLangRef.current = floatSourceLang;
@@ -992,6 +993,8 @@ function DesktopApp() {
   };
 
   const applyOfficialCaptureResult = (result: CaptureComplete) => {
+    const shownWhileScanning = captureFloatShownRef.current;
+    captureFloatShownRef.current = false;
     const previous = captureReturnRef.current;
     if (
       !aliveRef.current ||
@@ -1022,7 +1025,10 @@ function DesktopApp() {
     }
     const silentSuccess =
       result.intent === 'ocr' && outcome.kind === 'success' && Boolean(deliveryPrefs.silentOcr);
-    if (!silentSuccess) void showProductWindowAtCursor();
+    if (!silentSuccess) {
+      if (shownWhileScanning) void showProductWindow();
+      else void showProductWindowAtCursor();
+    }
     if (outcome.kind === 'failed') {
       setCaptureNotice(outcome.error ?? '识别失败');
     } else if (outcome.kind === 'empty') {
@@ -1266,6 +1272,7 @@ function DesktopApp() {
 
   const runOfficialCancel = () => {
     captureBusyRef.current = false;
+    captureFloatShownRef.current = false;
     setPendingCloudUpload(null);
     setCapturePreviewTask(null);
     const operation = interactionEpochRef.current;
@@ -1453,6 +1460,7 @@ function DesktopApp() {
   useEffect(() => {
     return attachCaptureListeners({
       onStarting: () => {
+        captureFloatShownRef.current = false;
         const operation = captureCallbacksRef.current.beginTaskOperation();
         captureReturnRef.current = {
           operation,
@@ -1464,7 +1472,7 @@ function DesktopApp() {
         const operation = captureCallbacksRef.current.beginTaskOperation();
         return () => aliveRef.current && operation === interactionEpochRef.current;
       },
-      onScanning: () => {
+      onScanning: (info) => {
         const previous = captureReturnRef.current;
         if (
           previous &&
@@ -1474,6 +1482,10 @@ function DesktopApp() {
           return;
         captureBusyRef.current = true;
         captureRuntimeRef.current.applyScreen('ocr-scanning');
+        if (!info?.silent) {
+          captureFloatShownRef.current = true;
+          requestFloatAtCursor();
+        }
       },
       onUploadRequired: (info) => {
         const previous = captureReturnRef.current;
@@ -1524,6 +1536,7 @@ function DesktopApp() {
       },
       onCancel: () => {
         captureBusyRef.current = false;
+        captureFloatShownRef.current = false;
         captureCallbacksRef.current.setPendingCloudUpload(null);
         setCaptureNotice(null);
         setCapturePreviewTask(null);
@@ -1535,6 +1548,7 @@ function DesktopApp() {
       onError: (message) => {
         setCapturePreviewTask(null);
         captureBusyRef.current = false;
+        captureFloatShownRef.current = false;
         void showProductWindowAtCursor();
         captureCallbacksRef.current.setPendingCloudUpload(null);
         setCaptureNotice(message);

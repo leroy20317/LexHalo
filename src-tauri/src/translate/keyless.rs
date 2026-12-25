@@ -10,6 +10,7 @@ const GOOGLE_FREE_URL: &str = "https://translate.googleapis.com/translate_a/t";
 const MICROSOFT_FREE_URL: &str = "https://edge.microsoft.com/translate/translatetext";
 const BILIBILI_URL: &str = "https://index-translate.bilibili.com/v1/chat/completions";
 const BILIBILI_MODEL: &str = "Index-Translate-35B-A3B";
+pub(crate) const BILIBILI_MIN_TIMEOUT_MS: u64 = 30_000;
 const BROWSER_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const DEFAULT_SYSTEM: &str =
     "You are a translation engine. Translate the user text. Return only the translation.";
@@ -172,6 +173,7 @@ pub(crate) fn prepare_bilibili(
     let body = json!({
         "model": BILIBILI_MODEL,
         "stream": false,
+        "chat_template_kwargs": { "enable_thinking": false },
         "messages": [
             { "role": "system", "content": system },
             { "role": "user", "content": user }
@@ -297,23 +299,34 @@ pub(crate) fn parse_bilibili(body: &str) -> Result<String, NetError> {
         return Err(NetError::new("protocol", "输出被长度截断，未作为完整译文"));
     }
     let text = match value.pointer("/choices/0/message/content") {
-        Some(Value::String(item)) => item.trim().to_string(),
-        Some(Value::Array(parts)) => parts
-            .iter()
-            .filter_map(|part| {
-                part.get("text")
-                    .and_then(Value::as_str)
-                    .or_else(|| part.as_str())
-            })
-            .collect::<String>()
-            .trim()
-            .to_string(),
+        Some(Value::String(item)) => strip_think_prefix(item).trim().to_string(),
+        Some(Value::Array(parts)) => {
+            let joined = parts
+                .iter()
+                .filter_map(|part| {
+                    part.get("text")
+                        .and_then(Value::as_str)
+                        .or_else(|| part.as_str())
+                })
+                .collect::<String>();
+            strip_think_prefix(&joined).trim().to_string()
+        }
         _ => String::new(),
     };
     if text.is_empty() {
         return Err(NetError::new("protocol", "哔哩翻译没有返回译文"));
     }
     Ok(text)
+}
+
+fn strip_think_prefix(text: &str) -> &str {
+    let trimmed = text.trim_start();
+    if let Some(rest) = trimmed.strip_prefix("<think>") {
+        if let Some(end) = rest.find("</think>") {
+            return &rest[end + "</think>".len()..];
+        }
+    }
+    text
 }
 
 impl KeylessRequest {
@@ -389,8 +402,12 @@ fn expand_prompt(template: &str, text: &str, from: &str, to: &str) -> String {
                 continue;
             }
         }
-        out.push(bytes[index] as char);
-        index += 1;
+        if let Some(ch) = template[index..].chars().next() {
+            out.push(ch);
+            index += ch.len_utf8();
+        } else {
+            break;
+        }
     }
     out
 }
@@ -468,6 +485,7 @@ mod tests {
             .all(|(key, _)| key != "Authorization"));
         let body: Value = serde_json::from_slice(&prepared.body).unwrap();
         assert_eq!(body["model"], BILIBILI_MODEL);
+        assert_eq!(body["chat_template_kwargs"]["enable_thinking"], false);
         assert!(body["messages"][1]["content"]
             .as_str()
             .unwrap()
@@ -475,6 +493,28 @@ mod tests {
         assert_eq!(
             parse_bilibili(r#"{"choices":[{"message":{"content":"你好"}}]}"#).unwrap(),
             "你好"
+        );
+        assert_eq!(
+            parse_bilibili(
+                r#"{"choices":[{"message":{"content":"<think>思考中</think>\n你好"}}]}"#
+            )
+            .unwrap(),
+            "你好"
+        );
+
+        let zh_config = json!({
+            "systemPrompt": "你是翻译引擎，只输出译文。",
+            "userPrompt": "把下面内容从{{from}}翻译为{{to}}：\n{{text}}"
+        });
+        let zh_prepared = prepare_bilibili(&zh_config, "你好世界", "zh-CN", "en").unwrap();
+        let zh_body: Value = serde_json::from_slice(&zh_prepared.body).unwrap();
+        assert_eq!(
+            zh_body["messages"][0]["content"],
+            "你是翻译引擎，只输出译文。"
+        );
+        assert_eq!(
+            zh_body["messages"][1]["content"],
+            "把下面内容从Simplified Chinese翻译为English：\n你好世界"
         );
     }
 

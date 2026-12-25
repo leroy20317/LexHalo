@@ -2177,6 +2177,9 @@ pub async fn capture_monitor(
     } else if kind != "local-native" {
         return Err(format!("不支持的 OCR 提供商: {kind}"));
     }
+    if kind == "local-native" {
+        ocr::prewarm_ocr();
+    }
     commands::remember_ocr_exec(
         state.inner(),
         request_id,

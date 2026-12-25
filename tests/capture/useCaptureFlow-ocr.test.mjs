@@ -539,3 +539,45 @@ test('rerecognize forwards confirmUpload to recognize_image', async () => {
   assert.equal(recognize.args.provider, 'tencent-cloud');
   harness.detach();
 });
+
+test('onScanning reports silent=false for translate and silent=true for silent ocr', async () => {
+  const translateEvents = [];
+  const translateHarness = createHarness(undefined, {
+    onScanning: (info) => translateEvents.push(info),
+  });
+  await bindCrop(translateHarness, { sessionId: 101, intent: 'translate' });
+  await waitFor(() => translateEvents.length === 1, 'translate onScanning');
+  assert.deepEqual(translateEvents[0], { silent: false });
+  translateHarness.detach();
+
+  const silentEvents = [];
+  const silentHarness = createHarness(undefined, {
+    onScanning: (info) => silentEvents.push(info),
+  });
+  await silentHarness.runtime.startCapture('ocr', [], {
+    languageId: 'zh-en',
+    instanceId: 'local-1',
+    ocrPreferences: {
+      autoCopyOcrText: true,
+      silentOcr: true,
+      removeLineBreaks: false,
+      removeSpaces: false,
+    },
+  });
+  const identity = silentHarness.runtime.getCaptureIdentity();
+  silentHarness.io.emit('capture-session', {
+    session_id: 102,
+    request_id: identity.requestId,
+  });
+  silentHarness.io.emit('overlay-result', {
+    session_id: 102,
+    data_url: png,
+    width: 2,
+    height: 2,
+    x: 0,
+    y: 0,
+  });
+  await waitFor(() => silentEvents.length === 1, 'silent ocr onScanning');
+  assert.deepEqual(silentEvents[0], { silent: true });
+  silentHarness.detach();
+});

@@ -904,15 +904,11 @@ where
     let limiter = limiter(&jobs);
 
     tauri::async_runtime::spawn(async move {
-        let mut network = batch.network.clone();
-        if let Some(ms) = batch
-            .instance
-            .config
-            .get("timeoutMs")
-            .and_then(Value::as_u64)
-        {
-            network.timeout_ms = ms;
-        }
+        let network = effective_network_for_instance(
+            &batch.network,
+            &batch.instance.kind,
+            &batch.instance.config,
+        );
         let client = match build_client(&network) {
             Ok(c) => c,
             Err(error) => {
@@ -1272,7 +1268,8 @@ pub async fn test_provider_with_output(
         target_lang: String::new(),
         segments: Vec::new(),
     };
-    let client = build_client(network).map_err(|error| error.message)?;
+    let network = effective_network_for_instance(network, &instance.kind, &instance.config);
+    let client = build_client(&network).map_err(|error| error.message)?;
     let started = std::time::Instant::now();
     let result = translate_one(
         &client,
@@ -1481,10 +1478,7 @@ async fn run_instance(
         }
         let mut secrets = instance.secrets.clone();
         content::apply_prepared_config(&mut secrets, &prepared);
-        let mut network = network;
-        if let Some(ms) = instance.config.get("timeoutMs").and_then(Value::as_u64) {
-            network.timeout_ms = ms;
-        }
+        let network = effective_network_for_instance(&network, &instance.kind, &instance.config);
         let client = match build_client(&network) {
             Ok(client) => client,
             Err(error) => {
@@ -1564,10 +1558,7 @@ async fn run_instance(
             );
             return;
         }
-        let mut network = network;
-        if let Some(ms) = instance.config.get("timeoutMs").and_then(Value::as_u64) {
-            network.timeout_ms = ms;
-        }
+        let network = effective_network_for_instance(&network, &instance.kind, &instance.config);
         let client = match build_client(&network) {
             Ok(client) => client,
             Err(error) => {
@@ -1725,6 +1716,20 @@ async fn run_instance(
 
         emit("success", Some(full_assembled), None, all_cache_hit);
     }
+}
+
+pub(crate) fn effective_network_for_instance(
+    base: &NetworkSnapshot,
+    kind: &str,
+    config: &Value,
+) -> NetworkSnapshot {
+    let mut network = base.clone();
+    if let Some(ms) = config.get("timeoutMs").and_then(Value::as_u64) {
+        network.timeout_ms = ms;
+    } else if kind == "bilibili" {
+        network.timeout_ms = network.timeout_ms.max(keyless::BILIBILI_MIN_TIMEOUT_MS);
+    }
+    network
 }
 
 async fn translate_one(
@@ -3126,5 +3131,22 @@ mod snapshot_tests {
         assert!(!sys_ctx.contains("admin@internal.example"));
         assert!(!sys_ctx.contains("sk-proj-ctxsecret123456"));
         assert!(sys_ctx.contains("LH_PRIV_0"));
+    }
+
+    #[test]
+    fn effective_network_raises_default_timeout_floor_for_bilibili() {
+        let base = NetworkSnapshot {
+            timeout_ms: 5_000,
+            ..NetworkSnapshot::default()
+        };
+        let bili_default = effective_network_for_instance(&base, "bilibili", &json!({}));
+        assert_eq!(bili_default.timeout_ms, 30_000);
+
+        let bili_explicit =
+            effective_network_for_instance(&base, "bilibili", &json!({ "timeoutMs": 12_000 }));
+        assert_eq!(bili_explicit.timeout_ms, 12_000);
+
+        let google = effective_network_for_instance(&base, "google-free", &json!({}));
+        assert_eq!(google.timeout_ms, 5_000);
     }
 }
